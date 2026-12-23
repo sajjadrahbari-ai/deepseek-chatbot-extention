@@ -1,17 +1,58 @@
 /* =========================================================================
-   Content-scoped RTL mode (html[data-ds-rtl-mode="1"]).
-   Never flips UI chrome, buttons, icons, sidebar layout, or the message rail.
-   `lib/rtl-mode.js` stamps explicit dir="rtl"|"ltr" using script-ratio
-   detection so mixed Persian lines starting with English (e.g.
-   "Better DeepSeek قابلیت‌های...") stay RTL instead of falling back to LTR.
-   Code blocks, inline code, diffs, shell cards, and math stay strictly LTR.
+   Content-scoped RTL layout & custom typography.
+   - Typography: gated by html[data-ds-custom-typography="1"] (works with or
+     without RTL mode). Applies ONLY to chat messages, chat titles, and the
+     composer; NEVER to code blocks, math, diffs, shell cards, or extension UI.
+   - RTL layout: gated by html[data-ds-rtl-mode="1"]. Never toggles body.rtl
+     and never flips buttons, icons, sidebar chrome, header layout, or the rail.
    ========================================================================= */
 
-/* Apply explicit detected direction without unicode-bidi: plaintext overriding it. */
+/* --- 1. Scoped Typography (independent of RTL toggle) --- */
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) :is(
+  [data-ds-chat-text="1"],
+  .ds-markdown,
+  .ds-markdown :is(p, li, blockquote, td, th, .ds-markdown-paragraph)
+) {
+  font-family: var(--ds-chat-font-family, inherit);
+  font-size: var(--ds-chat-font-size, inherit);
+  line-height: var(--ds-chat-line-height, inherit);
+}
+
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--ds-chat-font-family, inherit);
+  line-height: var(--ds-chat-line-height, inherit);
+}
+
+/* Keep header & sidebar title heights stable (override family/line-height, not huge font-size). */
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-title="1"] {
+  font-family: var(--ds-chat-font-family, inherit);
+  line-height: var(--ds-chat-line-height, inherit);
+}
+
+/* Composer keeps custom typography while editing. */
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) [data-ds-composer-text="1"] {
+  font-family: var(--ds-chat-font-family, inherit);
+  font-size: var(--ds-chat-font-size, inherit);
+  line-height: var(--ds-chat-line-height, inherit);
+}
+
+/* Protect code, inline code, diffs, and math from custom chat fonts. */
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) :is(
+  .md-code-block,
+  pre,
+  code,
+  kbd,
+  samp
+) {
+  font-family: var(--ds-font-mono) !important;
+}
+
+/* --- 2. Explicit Direction Rules (RTL mode active) --- */
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-applied="1"][dir="rtl"] {
   direction: rtl;
   unicode-bidi: isolate;
   text-align: start;
+  letter-spacing: normal;
 }
 
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-applied="1"][dir="ltr"] {
@@ -25,38 +66,120 @@ html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-appl
   text-align: start;
 }
 
-/* Adjust list & blockquote chrome on RTL blocks */
+/* Nested lists: physical resets beat DeepSeek's default padding-left rules. */
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="rtl"] {
   direction: rtl;
   padding-left: 0;
   padding-right: 1.6em;
+  padding-inline-start: 1.6em;
+  padding-inline-end: 0;
 }
 
-html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="ltr"] {
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="rtl"] :is(ul, ol) {
+  padding-left: 0;
+  padding-right: 1.4em;
+  padding-inline-start: 1.4em;
+  padding-inline-end: 0;
+  list-style-position: outside;
+  margin-block: 4px;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="ltr"],
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(ul, ol)[dir="rtl"] :is(ul, ol)[dir="ltr"] {
   direction: ltr;
   padding-right: 0;
   padding-left: 1.6em;
+  padding-inline-start: 1.6em;
+  padding-inline-end: 0;
 }
 
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown ul[dir="rtl"] > .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
   margin-left: 0;
   margin-right: -1.6em;
+  margin-inline-start: -1.6em;
+  margin-inline-end: 0;
 }
 
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown ul[dir="ltr"] > .ds-markdown-task-list-item > .ds-markdown-task-checkbox {
+  margin-right: 0;
+  margin-left: -1.6em;
+  margin-inline-start: -1.6em;
+  margin-inline-end: 0;
+}
+
+/* Blockquotes (including nested blockquotes) */
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote[dir="rtl"] {
   direction: rtl;
   border-left: 0;
   border-right: 3px solid var(--ds-border-strong);
+  border-inline-start: 3px solid var(--ds-border-strong);
+  border-inline-end: 0;
   padding-left: 0;
   padding-right: 14px;
+  padding-inline-start: 14px;
+  padding-inline-end: 0;
+  letter-spacing: normal;
 }
 
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote[dir="rtl"] blockquote[dir="rtl"] {
+  margin-block: 8px;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote[dir="ltr"] {
+  direction: ltr;
+  border-right: 0;
+  border-left: 3px solid var(--ds-border-strong);
+  border-inline-start: 3px solid var(--ds-border-strong);
+  border-inline-end: 0;
+  padding-right: 0;
+  padding-left: 14px;
+  padding-inline-start: 14px;
+  padding-inline-end: 0;
+}
+
+/* Tables with mixed RTL/LTR columns */
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown table[dir="rtl"] {
   direction: rtl;
 }
 
-html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown table[dir="rtl"] :is(th, td) {
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown table[dir="ltr"] {
+  direction: ltr;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(th, td) {
+  padding-inline: 10px;
+  padding-block: 6px;
+  unicode-bidi: isolate;
   text-align: start;
+}
+
+/* Links inside mixed text: isolate so slashes/domains never scramble */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown a {
+  unicode-bidi: isolate;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown a[data-ds-rtl-link="ltr"] {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown a[data-ds-rtl-link="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  letter-spacing: normal;
+}
+
+/* Chat titles keep ellipsis truncation clean inside flex containers. */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-title="1"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Composer empty placeholder stays LTR without jumping on reset. */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-composer-empty="1"] {
+  direction: ltr;
+  text-align: left;
 }
 
 /* Strict LTR isolation for code, paths, diffs, shell cards, and math */
@@ -81,4 +204,12 @@ html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) :is(
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(pre, code, kbd, samp) {
   direction: ltr !important;
   unicode-bidi: isolate !important;
+}
+
+/* Typography live preview card scoping */
+.ds-typo-preview[data-ds-rtl-applied="1"][dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+  text-align: start;
+  letter-spacing: normal;
 }
