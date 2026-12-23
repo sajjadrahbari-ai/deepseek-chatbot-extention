@@ -164,6 +164,7 @@
 
   function processPageFeatures() {
     const enabled = isChatEnabled();
+    const wasPaused = document.documentElement.dataset.dsExtensionPaused === "1";
     document.documentElement.dataset.dsExtensionPaused = enabled ? "0" : "1";
     if (!enabled) {
       // Restore native code blocks and close stateful extension popups so this
@@ -201,6 +202,9 @@
     if (DS.TurnExporter) DS.TurnExporter.scan();
     if (DS.ChatRail) {
       DS.ChatRail.setEnabled(true);
+    }
+    if (wasPaused && DS.RtlMode && typeof DS.RtlMode.syncFromAppearance === "function") {
+      DS.RtlMode.syncFromAppearance();
     }
     if (DS.QuestionCard) DS.QuestionCard.processAll();
     if (DS.ShellCard) DS.ShellCard.processAll();

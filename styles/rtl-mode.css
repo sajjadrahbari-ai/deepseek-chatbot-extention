@@ -44,7 +44,7 @@ html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) [data-ds
   line-height: var(--ds-chat-line-height, inherit);
 }
 
-/* Protect code, inline code, diffs, and math from custom chat fonts. */
+/* Protect code blocks (including inside lists/blockquotes), inline code, diffs, and math from custom chat typography. */
 html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) :is(
   .md-code-block,
   pre,
@@ -53,6 +53,16 @@ html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) :is(
   samp
 ) {
   font-family: var(--ds-font-mono) !important;
+}
+
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(.md-code-block, pre, .ds-diff-view) {
+  font-size: var(--ds-host-body-font-size, 14px);
+  line-height: var(--ds-host-body-line-height, 1.5);
+}
+
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(.ds-markdown-math, .katex) {
+  font-size: var(--ds-host-body-font-size, 1em);
+  line-height: normal;
 }
 
 /* --- 2. Explicit Direction Rules (RTL mode active) --- */
@@ -184,13 +194,14 @@ html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-rtl-titl
   white-space: nowrap;
 }
 
-/* Composer empty placeholder stays LTR without jumping on reset. */
-html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-composer-empty="1"] {
+/* Composer empty placeholder stays LTR even after React programmatic value reset. */
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) [data-ds-composer-empty="1"],
+html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) textarea[data-ds-rtl-applied="1"]:placeholder-shown {
   direction: ltr;
   text-align: left;
 }
 
-/* Strict LTR isolation for code, paths, diffs, shell cards, and math */
+/* Strict LTR isolation for code, paths, diffs, shell cards, overlays, and math */
 html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) :is(
   .md-code-block,
   pre,
@@ -202,7 +213,16 @@ html[data-ds-rtl-mode="1"]:not([data-ds-extension-paused="1"]) :is(
   .katex-display,
   .ds-diff-view,
   .ds-shell-card,
-  .ds-question-card
+  .ds-qcard,
+  .ds-extension-ui,
+  .ds-diff-preview-overlay,
+  .ds-path-recovery-overlay,
+  .ds-console-errors-overlay,
+  .ds-permission-popup-overlay,
+  .ds-token-meter__popup,
+  .ds-context-usage__popover,
+  .ds-context-usage-popover,
+  .ds-cmd-autocomplete
 ) {
   direction: ltr !important;
   unicode-bidi: isolate !important;
