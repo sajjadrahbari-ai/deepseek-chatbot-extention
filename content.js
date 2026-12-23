@@ -29,6 +29,7 @@
       ["QuestionCard", "lib/question-card.js"],
       ["TurnExporter", "lib/turn-exporter.js"],
       ["ChatRail", "lib/chat-rail.js"],
+      ["FontStore", "lib/font-store.js"],
       ["RtlMode", "lib/rtl-mode.js"],
       ["WorkspacePicker", "lib/workspace-picker.js"],
       ["SidebarWorkspaces", "lib/sidebar-workspaces.js"],
@@ -201,9 +202,6 @@
     if (DS.ChatRail) {
       DS.ChatRail.setEnabled(true);
     }
-    if (DS.RtlMode && typeof DS.RtlMode.syncFromAppearance === "function") {
-      DS.RtlMode.syncFromAppearance();
-    }
     if (DS.QuestionCard) DS.QuestionCard.processAll();
     if (DS.ShellCard) DS.ShellCard.processAll();
     // Let the panel's own signature check skip no-op renders. Forcing a full
@@ -229,6 +227,9 @@
       if (chatId && String(chatId) !== String(utils.getChatId())) return;
       mountButtons();
       processPageFeatures();
+      if (DS.RtlMode && typeof DS.RtlMode.syncFromAppearance === "function") {
+        DS.RtlMode.syncFromAppearance();
+      }
       if (DS.ChatToggle) DS.ChatToggle.renderButton();
     });
 
@@ -281,6 +282,9 @@
     if (DS.FileInterceptor) DS.FileInterceptor.init();
     if (DS.Notifications) DS.Notifications.init();
     if (DS.ChatStateWatcher) DS.ChatStateWatcher.start();
+    if (DS.RtlMode && typeof DS.RtlMode.syncFromAppearance === "function") {
+      DS.RtlMode.syncFromAppearance();
+    }
     installPaletteShortcut();
 
     if (window.DSWorkspace && DS.ApplyPanel) {
