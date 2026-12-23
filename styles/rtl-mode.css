@@ -9,13 +9,21 @@
 
 /* --- 1. Scoped Typography (independent of RTL toggle) --- */
 html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) :is(
-  [data-ds-chat-text="1"],
-  .ds-markdown,
-  .ds-markdown :is(p, li, blockquote, td, th, .ds-markdown-paragraph)
+  [data-ds-chat-text="1"]:not(.ds-markdown, h1, h2, h3, h4, h5, h6),
+  .ds-markdown :is(p, li, td, th, .ds-markdown-paragraph)
 ) {
   font-family: var(--ds-chat-font-family, inherit);
   font-size: var(--ds-chat-font-size, inherit);
   line-height: var(--ds-chat-line-height, inherit);
+}
+
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote {
+  font-family: var(--ds-chat-font-family, inherit);
+  line-height: var(--ds-chat-line-height, inherit);
+}
+
+html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown blockquote:not(:has(p, pre, .md-code-block)) {
+  font-size: var(--ds-chat-font-size, inherit);
 }
 
 html[data-ds-custom-typography="1"]:not([data-ds-extension-paused="1"]) .ds-markdown :is(h1, h2, h3, h4, h5, h6) {
