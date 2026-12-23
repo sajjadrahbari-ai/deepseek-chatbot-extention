@@ -45,6 +45,7 @@
       ],
       "js": [
         "lib/core.js",
+        "lib/font-store.js",
         "lib/appearance.js",
         "lib/console-monitor.js",
         "lib/notifications.js",
