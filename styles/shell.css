@@ -1090,6 +1090,100 @@ html[data-ds-extension-style="instrument"] .ds-shell-settings__heading > span {
   border-radius: var(--ds-radius-lg);
 }
 
+/* --- Chat typography controls (Appearance tab) --- */
+.ds-typo-panel {
+  gap: 12px;
+}
+
+.ds-typo-select {
+  min-width: 190px;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font: 500 12.5px var(--ds-font-sans);
+  cursor: pointer;
+}
+
+.ds-typo-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-typo-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ds-typo-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ds-typo-upload-btn[aria-disabled="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.ds-typo-status {
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+
+.ds-typo-status.is-error {
+  color: var(--ds-danger);
+  font-weight: 600;
+}
+
+.ds-typo-preview {
+  padding: 12px 14px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-bg);
+  color: var(--ds-text);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.ds-typo-preview code {
+  font-family: var(--ds-font-mono) !important;
+  font-size: 0.9em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 1px 5px;
+  border-radius: var(--ds-radius-xs);
+  background: var(--ds-surface-sunk);
+}
+
+.ds-typo-preview a {
+  color: var(--ds-accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 520px) {
+  .ds-typo-panel .ds-order-slider-head {
+    flex-wrap: wrap;
+  }
+
+  .ds-typo-select {
+    width: 100%;
+  }
+}
+
 .ds-order-chip:hover {
   background: var(--ds-surface-sunk);
 }
